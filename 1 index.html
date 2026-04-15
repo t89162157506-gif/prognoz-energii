@@ -1,0 +1,156 @@
+html
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Прогноз энергии</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f4f8;
+    padding: 20px;
+    max-width: 400px;
+    margin: auto;
+    text-align: center;
+  }
+  h1 {
+    color: #003366;
+  }
+  input[type="date"] {
+    padding: 10px;
+    font-size: 16px;
+    margin: 20px 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  button {
+    padding: 12px 20px;
+    font-size: 16px;
+    border: none;
+    background-color: #E2725B; /* теракотовый */
+    color: #fff;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  button:hover {
+    background-color: #c65a4b;
+  }
+  #result {
+    margin-top: 30px;
+    padding: 20px;
+    border-radius: 8px;
+    font-size: 16px;
+    display: none; /* скрыт по умолчанию */
+  }
+  .indicator {
+    font-weight: bold;
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+  /* Рамка для совета */
+  #advice {
+    border: 2px solid #00509E; /* яркий синий */
+    padding: 10px;
+    border-radius: 8px;
+    background-color: #f0f8fa;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Прогноз энергии на сегодня</h1>
+<label for="birthdate">Введите дату рождения:</label>
+<input type="date" id="birthdate" required />
+
+<br>
+<button id="getForecast">Получить прогноз</button>
+
+<div id="result">
+  <div class="indicator" id="colorIndicator"></div>
+  <div id="advice"></div>
+</div>
+
+<script>
+  // Цветовые метки
+  const colors = {
+    red: {bg: "#E2725B", text: "Беречь силы"},
+    yellow: {bg: "#50FAF1", text: "Действовать аккуратно"},
+    green: {bg: "#98FF98", text: "Активный день"}
+  };
+
+  document.getElementById('getForecast').onclick = function() {
+    const birthDateStr = document.getElementById('birthdate').value;
+
+    if (!birthDateStr) {
+      alert('Пожалуйста, выберите дату рождения');
+      return;
+    }
+
+    const birthDate = new Date(birthDateStr);
+    const today = new Date();
+
+    // Расчет нумерологического кода (однозначное число)
+    const code = calculateNumerology(birthDate);
+    // Для определения цвета дня
+    const dayColor = getDayColor(code, today);
+
+    // Определяем совет
+    const adviceText = getAdvice(dayColor);
+
+    // Показываем результат
+    displayResult(dayColor, adviceText);
+  };
+
+  function calculateNumerology(date) {
+    const sumDigits = (n) => {
+      return n.toString().split('').reduce((a, b) => a + +b, 0);
+    };
+
+    let total = sumDigits(date.getDate()) + sumDigits(date.getMonth()+1) + sumDigits(date.getFullYear());
+    while (total > 9) {
+      total = sumDigits(total);
+    }
+    return total; // число 1-9
+  }
+
+  function getDayColor(code, date) {
+    const day = date.getDay(); // 0=воскресенье, 1=понедельник, ...6=суббота
+    if (day === 0 || day === 1) return 'red';
+    if (day === 3 || day === 6) return 'yellow';
+    return 'green';
+  }
+
+  function getAdvice(color) {
+    switch(color) {
+      case 'red':
+        return "Сегодня энергия на спаде — не начинай важные дела. Попробуй добавить в рацион орехи.";
+      case 'yellow':
+        return "Будет хорошее самочувствие, но остерегайся переутомления.";
+      case 'green':
+        return "Активный день! Время для новых начинаний.";
+      default:
+        return "";
+    }
+  }
+
+  function displayResult(color, advice) {
+    const indicatorDiv = document.getElementById('colorIndicator');
+    const adviceDiv = document.getElementById('advice');
+    const resultDiv = document.getElementById('result');
+
+    indicatorDiv.innerText = color === 'red' ? '🔴' :
+                             color === 'yellow' ? '🟡' :
+                             '🟢';
+
+    indicatorDiv.style.color = colors[color].bg;
+    adviceDiv.innerText = advice;
+
+    resultDiv.style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
